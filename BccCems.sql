@@ -1,0 +1,1 @@
+INSERT INTO Users (UserID,FullName, Email, Password, Role) VALUES ('001','Admin User', 'admin@bcc.com', 'admin123', 'Admin');
