@@ -1,0 +1,79 @@
+-- CEMS Database Schema
+CREATE DATABASE CEMS_DB;
+GO
+
+USE CEMS_DB;
+GO
+
+-- Users Table
+CREATE TABLE Users (
+    UserId INT PRIMARY KEY IDENTITY(1,1),
+    Username NVARCHAR(50) UNIQUE NOT NULL,
+    Email NVARCHAR(100) UNIQUE NOT NULL,
+    PasswordHash NVARCHAR(255) NOT NULL,
+    FullName NVARCHAR(100) NOT NULL,
+    UserRole NVARCHAR(20) DEFAULT 'Student',
+    CreatedDate DATETIME DEFAULT GETDATE(),
+    LastLogin DATETIME,
+    IsActive BIT DEFAULT 1
+);
+
+-- Events Table
+CREATE TABLE Events (
+    EventId INT PRIMARY KEY IDENTITY(1,1),
+    EventName NVARCHAR(200) NOT NULL,
+    EventDescription NVARCHAR(MAX),
+    EventDate DATETIME NOT NULL,
+    EventTime NVARCHAR(20),
+    Location NVARCHAR(200) NOT NULL,
+    Category NVARCHAR(50),
+    ImageUrl NVARCHAR(255),
+    MaxAttendees INT DEFAULT 100,
+    CurrentAttendees INT DEFAULT 0,
+    Price DECIMAL(10,2) DEFAULT 0.00,
+    CreatedBy INT FOREIGN KEY REFERENCES Users(UserId),
+    CreatedDate DATETIME DEFAULT GETDATE(),
+    IsActive BIT DEFAULT 1
+);
+
+-- EventRegistrations Table
+CREATE TABLE EventRegistrations (
+    RegistrationId INT PRIMARY KEY IDENTITY(1,1),
+    UserId INT FOREIGN KEY REFERçfENCES Users(UserId),
+    EventId INT FOREIGN KEY REFERENCES Events(EventId),
+    RegistrationDate DATETIME DEFAULT GETDATE(),
+    NumberOfTickets INT DEFAULT 1,
+    Status NVARCHAR(20) DEFAULT 'Confirmed',
+    LastUpdated DATETIME DEFAULT GETDATE(),
+    CONSTRAINT UQ_UserEvent UNIQUE(UserId, EventId)
+);
+
+-- Contact Messages Table
+CREATE TABLE ContactMessages (
+    MessageId INT PRIMARY KEY IDENTITY(1,1),
+    FullName NVARCHAR(100) NOT NULL,
+    Email NVARCHAR(100) NOT NULL,
+    Subject NVARCHAR(200) NOT NULL,
+    Message NVARCHAR(MAX) NOT NULL,
+    SubmittedDate DATETIME DEFAULT GETDATE(),
+    IsRead BIT DEFAULT 0
+);
+
+-- Insert Admin User (password: admin123)
+INSERT INTO Users (Username, Email, PasswordHash, FullName, UserRole) 
+VALUES ('admin', 'admin@college.edu', 
+        '482C811DA5D5B4BC6D497FFA98491E38', -- MD5 hash of 'admin123'
+        'System Administrator', 'Admin');
+
+-- Insert Sample Events
+INSERT INTO Events (EventName, EventDescription, EventDate, EventTime, Location, Category, MaxAttendees) 
+VALUES 
+('Orientation Week 2026', 'Welcome event for new students- speech issued by Principal JP Dr Murry Calvin and Student Services wellness manager Ms Baiely Mckathy', '2026-09-01 09:00:00', '9:00 AM', 'Magna Laude Auditorium', 'Academic', 500),
+
+('Tech Innovation Summit', 'Latest technology trends and innovations. Sign up and speak with I.T departmenton how to submit your Tech Designs', '2026-10-15 10:00:00', '10:00 AM', 'Computer Science Building 02', 'Technology', 200),
+
+('Annual Sports Day', 'College-wide sports competition. May tye best department take the Crown', '2026-11-20 08:00:00', '8:00 AM', 'Sports Feild', 'Sports', 300),
+
+('Career Fair 2026', 'Meet potential employers- expand your social circle and sign up fir part-time o lhgg GJ y y u+aopportunities!', '2025-12-05 11:00:00', '11:00 AM', 'Convention Center', 'Career', 400),
+
+('Health Meets Wealth', 'Learn how your health improves your lifestyle', '2026-07-06', 'Magna Laude Auditorium', 'Health',300);
